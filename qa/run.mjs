@@ -98,6 +98,7 @@ function formula(id) {
   const n = G.POOL.map((p) => p.length);
   check("問題の数：やさしい50以上・ふつう100以上・むずかしい100以上。「同じ」が答えの問題は各難しさで1〜3割", n[0] >= 50 && n[1] >= 100 && n[2] >= 100 && eq.every((x, lv) => x / n[lv] >= 0.1 && x / n[lv] <= 0.3), `${n} 同じ${eq}`);
   check("答えが A の問題と B の問題はどちらも3割以上（いつも同じ側にしない）", sides[0] / G.QS.length > 0.3 && sides[2] / G.QS.length > 0.3, String(sides));
+  { const bad = [0, 1, 2].map((lv) => { const d = [0, 0, 0]; G.QS.filter((q) => q.lv === lv).forEach((q) => d[q.ans]++); return Math.abs(d[0] - d[2]) <= 2 ? "" : `難しさ${lv}:${d}`; }).filter(Boolean); check("答えが A の問題と B の問題は難しさごとにほぼ同じ数（差2以内。A が57%だった 2026-12-22）", bad.length === 0, bad.join(" ")); }
   const used = new Set(G.QS.flatMap((q) => [q.a, q.b]));
   check(`できごとの9割以上が問題に出る・6つの場面すべてが3つの難しさのどこかに出る（手帳に載るのは ${G.IDS.length}）`, used.size >= G.EV.length * 0.9 && G.AREAS.every((_, f) => G.IDS.some((id) => G.BY[id].fam === f)), `${used.size}/${G.EV.length}`);
   const long = [];

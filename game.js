@@ -173,10 +173,13 @@
         if (bi < 0) break;
         const [pr] = rest.splice(bi, 1); out.push(pr); for (const e of pr) used.set(e.id, (used.get(e.id) || 0) + 1);
       }
+      const cnt = [0, 0, 0];
       for (const [a, b] of out) {
-        const swap = R() < 0.5, [A, B] = swap ? [b, a] : [a, b], id = A.id + "x" + B.id;
+        // 答えが A・B どちらかにかたよらないよう、少ないほうを答えにする向きに並べる（同じ数のときだけ種で決める。2026-12-22：A が57%だった）
+        const r = R() < 0.5, c = cmp(a, b), more = c === 1 ? 0 : 2, nA = cnt[0], nB = cnt[2];
+        const swap = c === 0 ? r : (nA === nB ? r !== (c === 1) : (nA < nB) !== (c === 1)), [A, B] = swap ? [b, a] : [a, b], id = A.id + "x" + B.id;
         const q = { id, lv, a: A.id, b: B.id, ans: cmp(A, B) === 1 ? 0 : cmp(A, B) === 0 ? 1 : 2 };
-        QS.push(q); QBY[id] = q; POOL[lv].push(id);
+        cnt[q.ans]++; QS.push(q); QBY[id] = q; POOL[lv].push(id);
       }
     }
   }
