@@ -450,6 +450,17 @@ try {
     check("幅320pxでも横にはみ出さない", bad.length === 0, bad.join(" / "));
     check("押せる所は高さ44px以上", small.length === 0, [...new Set(small)].slice(0, 8).join(","));
   }
+  // ホームの題が言葉の途中で折れない（2026-12-22 おもしろさの見直し：幅390pxで「どっちが起きや／すい？」と折れていた）。幅320・360・390で、「どっちが」と「起きやすい？」がそれぞれ1行
+  {
+    const bad = [];
+    for (const w of [320, 360, 390]) {
+      const q = await newPage(w); await closeHow(q);
+      const r = await q.evaluate(() => { const h = document.querySelector(".title"), lines = (n) => { const g = document.createRange(); g.selectNodeContents(n); return new Set([...g.getClientRects()].map((x) => Math.round(x.top))).size; }; const sp = h.querySelector("span"); return { first: lines(h.firstChild), second: lines(sp), over: h.scrollWidth - h.clientWidth }; });
+      if (r.first !== 1 || r.second !== 1 || r.over > 0) bad.push(`${w}px ${JSON.stringify(r)}`);
+      await q.context().close();
+    }
+    check("ホームの題「どっちが／起きやすい？」が幅320〜390pxで言葉の途中で折れない", bad.length === 0, bad.join(" / "));
+  }
   {
     // いちばん長い文の問題も幅320pxで、場面の文が右上の絵と重ならない
     const q = await newPage(320); await closeHow(q);
